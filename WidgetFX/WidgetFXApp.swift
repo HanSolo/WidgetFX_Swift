@@ -46,6 +46,13 @@ extension WidgetFXApp {
 
         receiver.onWidgetDataReceived = { widgetData in
             WidgetFileWatcher.write(widgetData)
+            // Play Sound if enabled
+            if let alert = widgetData.alert {
+                if alert {
+                    NSSound.blow?.play()
+                }
+            }
+            
             store.current = widgetData
             WidgetPanelManager.shared.show(store: store)
             //widgetData.print()

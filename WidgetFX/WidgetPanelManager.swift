@@ -34,7 +34,7 @@ final class WidgetPanelManager {
 
         let rootView = WidgetView()
             .environmentObject(store)
-
+        
         let hosting = NSHostingController(rootView: rootView)
         hosting.view.frame = NSRect(x: 0, y: 0, width: Constants.WIDTH, height: Constants.HEIGHT)
         

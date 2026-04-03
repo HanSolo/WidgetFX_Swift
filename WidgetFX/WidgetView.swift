@@ -9,7 +9,7 @@ import AppKit
 import SwiftUI
 
 // MARK: - WidgetView
-// Pure SwiftUI. Receives data via @EnvironmentObject WidgetStore.
+// Receives data via @EnvironmentObject WidgetStore.
 
 struct WidgetView: View {
 

@@ -12,7 +12,7 @@ import Foundation
 // > lsof -i : 9000
 //
 // Send a test command via the shell
-// echo '{"title":"TCP Info","message":"Info send via TCP socket","style":"info","icon":"info.circle.fill","timestamp":1775042971}' | nc 127.0.0.1 9000
+// echo '{"title":"TCP Info","message":"Info send via TCP socket","style":"info","icon":"info.circle.fill","timestamp":1775042971,"alert":true}' | nc 127.0.0.1 9000
 // ─────────────────────────────────────────────────────────────────────────────
 
 final class TcpReceiver {

@@ -21,9 +21,10 @@ struct WidgetData: Codable, Equatable {
     var progress  : Double?       // 0.0 - 1.0
     var icon      : String?       // SF Symbol name
     var badge     : String?       // small badge text (optional)
+    var alert     : Bool?
 
     enum CodingKeys: String, CodingKey {
-        case title, message, value, unit, color, style, timestamp, progress, icon, badge
+        case title, message, value, unit, color, style, timestamp, progress, icon, badge, alert
     }
 
     init(from decoder: Decoder) throws {
@@ -37,6 +38,7 @@ struct WidgetData: Codable, Equatable {
         progress = try container.decodeIfPresent(Double.self,      forKey: .progress)
         icon     = try container.decodeIfPresent(String.self,      forKey: .icon)
         badge    = try container.decodeIfPresent(String.self,      forKey: .badge)
+        alert    = try container.decodeIfPresent(Bool.self,        forKey: .alert)
 
         if let ts = try container.decodeIfPresent(Double.self, forKey: .timestamp) {
             timestamp = Date(timeIntervalSince1970: ts)
@@ -88,13 +90,14 @@ extension WidgetData {
             timestamp : Date(),
             progress  : nil,
             icon      : "antenna.radiowaves.left.and.right",
-            badge     : nil
+            badge     : nil,
+            alert     : nil
         )
     }
 
     init(title: String, message: String, value: Double? = nil, unit: String? = nil,
          color: WidgetColor? = nil, style: WidgetStyle? = .info, timestamp: Date? = Date(),
-         progress: Double? = nil, icon: String? = nil, badge: String? = nil) {
+         progress: Double? = nil, icon: String? = nil, badge: String? = nil, alert: Bool? = nil) {
         self.title     = title
         self.message   = message
         self.value     = value
@@ -105,6 +108,7 @@ extension WidgetData {
         self.progress  = progress
         self.icon      = icon
         self.badge     = badge
+        self.alert     = alert
     }
     
     public func print() -> Void {
@@ -119,6 +123,7 @@ extension WidgetData {
         debugPrint("progress  : \(self.progress ?? -1)")
         debugPrint("icon      : \(self.icon ?? "")")
         debugPrint("badge     : \(self.badge ?? "")")
+        debugPrint("alert     : \(self.alert ?? false)")
         debugPrint()
     }
 }
