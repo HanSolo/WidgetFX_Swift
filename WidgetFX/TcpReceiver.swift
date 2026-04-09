@@ -92,8 +92,6 @@ final class TcpReceiver {
             return
         }
 
-        //print("[TcpReceiver] Raw JSON: \(jsonString)")
-
         guard let data = jsonString.data(using: .utf8) else {
             emit(error: "Could not convert received string to Data.")
             return

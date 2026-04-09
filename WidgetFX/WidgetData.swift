@@ -10,7 +10,7 @@ import Foundation
 // MARK: - Widget Data Model
 // JSON file location: ~/widget_data.json
 
-struct WidgetData: Codable, Equatable {
+nonisolated struct WidgetData: Codable, Equatable {
     var title     : String
     var message   : String
     var value     : Double?
@@ -127,3 +127,4 @@ extension WidgetData {
         debugPrint()
     }
 }
+

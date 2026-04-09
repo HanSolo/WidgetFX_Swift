@@ -41,10 +41,9 @@ extension WidgetFXApp {
     /// Called once after the run loop is ready.
     /// Wires the store to the panel and starts the file watcher.
     static func bootstrap(store: WidgetStore) {
-        
-        let receiver = TcpReceiver(host: "0.0.0.0", port: 9000)
-
-        receiver.onWidgetDataReceived = { widgetData in
+                
+        let tcpReceiver : TcpReceiver = TcpReceiver(host: "0.0.0.0", port: Constants.TCP_PORT)
+        tcpReceiver.onWidgetDataReceived = { widgetData in
             WidgetFileWatcher.write(widgetData)
             // Play Sound if enabled
             if let alert = widgetData.alert {
@@ -55,14 +54,26 @@ extension WidgetFXApp {
             
             store.current = widgetData
             WidgetPanelManager.shared.show(store: store)
-            //widgetData.print()
         }
-
-        receiver.onError = { message in
+        tcpReceiver.onError = { message in
             print("Error received: \(message)")
         }
-        receiver.start()
-
+        tcpReceiver.start()
+        
+        do {
+            let udpReceiver : UdpReceiver = try UdpReceiver(port: Constants.UDP_PORT)
+            
+            udpReceiver.onWidgetDataReceived = { widgetData in
+                WidgetFileWatcher.write(widgetData)
+                store.current = widgetData
+                WidgetPanelManager.shared.show(store: store)
+            }
+            
+            udpReceiver.start()
+            RunLoop.main.run()
+        } catch let error {
+            debugPrint("Failed to initialize listener: \(error)")
+        }
         
         WidgetPanelManager.shared.show(store: store)
     }

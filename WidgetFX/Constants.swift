@@ -12,6 +12,7 @@ import CoreGraphics
 public struct Constants {
     
     public static let TCP_PORT      : UInt16   = 9000
+    public static let UDP_PORT      : UInt16   = 9999
     public static let WIDTH         : CGFloat  = 320
     public static let HEIGHT        : CGFloat  = 172
     public static let HOME_FOLDER   : String   = String(FileManager.default.homeDirectoryForCurrentUser.path())
