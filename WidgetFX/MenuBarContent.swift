@@ -11,8 +11,9 @@ import SwiftUI
 // Shown inside the MenuBarExtra popover.
 
 struct MenuBarContent: View {
-
-    @ObservedObject var store: WidgetStore
+    @Environment(WidgetFXModel.self)  var model
+    @ObservedObject                   var store: WidgetStore
+    
 
     
     var body: some View {
@@ -24,6 +25,8 @@ struct MenuBarContent: View {
                 Button("Hide Widget") {
                     WidgetPanelManager.shared.hide()
                 }
+                Toggle("Hide on click", isOn: self.model.hideOnClickBinding)
+                    .toggleStyle(.checkbox)
             }
             
             Divider()

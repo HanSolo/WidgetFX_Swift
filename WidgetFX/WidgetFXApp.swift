@@ -6,13 +6,15 @@
 //
 
 import SwiftUI
+import Network
+import Combine
 
 // MARK: - App Entry Point
 
 @main
 struct WidgetFXApp: App {
-
-    @StateObject private var store = WidgetStore()
+    @State               var model : WidgetFXModel = WidgetFXModel.shared
+    @StateObject private var store : WidgetStore   = WidgetStore()
     var trayIcon : Image = Image(.trayicon)
     
     
@@ -20,6 +22,7 @@ struct WidgetFXApp: App {
     
         MenuBarExtra {
             MenuBarContent(store: store)
+                .environment(self.model)
         } label: {
             let image: NSImage = {
                     let ratio = $0.size.height / $0.size.width
@@ -41,7 +44,7 @@ extension WidgetFXApp {
     /// Called once after the run loop is ready.
     /// Wires the store to the panel and starts the file watcher.
     static func bootstrap(store: WidgetStore) {
-                
+                 
         let tcpReceiver : TcpReceiver = TcpReceiver(host: "0.0.0.0", port: Constants.TCP_PORT)
         tcpReceiver.onWidgetDataReceived = { widgetData in
             WidgetFileWatcher.write(widgetData)
@@ -51,7 +54,6 @@ extension WidgetFXApp {
                     NSSound.blow?.play()
                 }
             }
-            
             store.current = widgetData
             WidgetPanelManager.shared.show(store: store)
         }
@@ -60,19 +62,18 @@ extension WidgetFXApp {
         }
         tcpReceiver.start()
         
-        do {
-            let udpReceiver : UdpReceiver = try UdpReceiver(port: Constants.UDP_PORT)
-            
-            udpReceiver.onWidgetDataReceived = { widgetData in
-                WidgetFileWatcher.write(widgetData)
-                store.current = widgetData
-                WidgetPanelManager.shared.show(store: store)
+        
+        let udpListener : UdpReceiver = UdpReceiver(on: Constants.UDP_PORT)
+        udpListener.onWidgetDataReceived = { widgetData in
+            WidgetFileWatcher.write(widgetData)
+            // Play Sound if enabled
+            if let alert = widgetData.alert {
+                if alert {
+                    NSSound.blow?.play()
+                }
             }
-            
-            udpReceiver.start()
-            RunLoop.main.run()
-        } catch let error {
-            debugPrint("Failed to initialize listener: \(error)")
+            store.current = widgetData
+            WidgetPanelManager.shared.show(store: store)
         }
         
         WidgetPanelManager.shared.show(store: store)

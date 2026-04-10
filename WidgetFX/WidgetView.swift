@@ -12,8 +12,7 @@ import SwiftUI
 // Receives data via @EnvironmentObject WidgetStore.
 
 struct WidgetView: View {
-
-    @EnvironmentObject var store  : WidgetStore    
+    @EnvironmentObject var store : WidgetStore
     
     private var accentColor: Color {
         if let c = store.current.color { return Color(red: c.red, green: c.green, blue: c.blue, opacity: c.alpha) }
@@ -109,7 +108,9 @@ struct WidgetView: View {
         .animation(.easeInOut(duration: 0.25), value: store.current.title)
         .animation(.easeInOut(duration: 0.25), value: store.current.message)
         .onTapGesture {
-            WidgetPanelManager.shared.hide() // Hide widget on mouse tap
-        }        
+            if Properties.instance.hideOnClick! {
+                WidgetPanelManager.shared.hide() // Hide widget on mouse tap
+            }
+        }
     }
 }

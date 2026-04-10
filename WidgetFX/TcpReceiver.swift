@@ -1,10 +1,3 @@
-//
-//  TcpReceiver.swift
-//  WidgetFX
-//
-//  Created by Gerrit Grunwald on 01.04.26.
-//
-
 import Foundation
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -43,7 +36,7 @@ final class TcpReceiver {
     func start() {
         guard !isRunning else { return }
         isRunning = true
-        debugPrint("TCP Receiver started")
+        debugPrint("TcpReceiver started")
         listenerQueue.async { [weak self] in
             self?.runAcceptLoop()
         }
@@ -55,14 +48,14 @@ final class TcpReceiver {
             close(serverFd)
             serverFd = -1
         }
-        print("[TcpReceiver] Stopped.")
+        debugPrint("TcpReceiver stopped")
     }
 
     
     private func runAcceptLoop() {
         guard let fd = bindAndListen() else { return }
         serverFd = fd
-        print("[TcpReceiver] Listening on \(host):\(port) …")
+        debugPrint("TcpReceiver listening on \(host):\(port) …")
 
         while isRunning {
             // accept() blocks until a client connects
@@ -88,12 +81,12 @@ final class TcpReceiver {
         defer { close(fd) }
 
         guard let jsonString = readLine(fd: fd), !jsonString.isEmpty else {
-            emit(error: "Received empty or unreadable data from client.")
+            emit(error: "TcpReceiver received empty or unreadable data from client.")
             return
         }
 
         guard let data = jsonString.data(using: .utf8) else {
-            emit(error: "Could not convert received string to Data.")
+            emit(error: "TcpReceiver could not convert received string to Data.")
             return
         }
 
@@ -107,8 +100,6 @@ final class TcpReceiver {
         }
     }
 
-
-    /// Creates, binds, and starts listening on a TCP server socket.
     private func bindAndListen() -> Int32? {
         let fd = socket(AF_INET, Int32(SOCK_STREAM), 0)
         guard fd >= 0 else {
@@ -146,7 +137,6 @@ final class TcpReceiver {
         return fd
     }
 
-    /// Reads bytes from `fd` until a newline or EOF; returns the line without the terminator.
     private func readLine(fd: Int32) -> String? {
         var buffer = [UInt8]()
         var byte   = UInt8(0)
@@ -163,7 +153,7 @@ final class TcpReceiver {
     }
 
     private func emit(error message: String) {
-        print("[TcpReceiver] Error: \(message)")
+        debugPrint("TcpReceiver Error: \(message)")
         callbackQueue.async { [weak self] in
             self?.onError?(message)
         }
